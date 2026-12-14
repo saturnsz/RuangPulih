@@ -21,8 +21,9 @@ func SetupRouter() *gin.Engine {
 	store := cookie.NewStore([]byte(secretKey))
 	r.Use(sessions.Sessions("konsultasi_session", store))
 
-	// Daftarkan folder aset statis (CSS & JS)
+	// Daftarkan folder aset statis (CSS, JS, & Gambar)
 	r.Static("/static", "./static")
+	r.Static("/pictures", "./pictures")
 
 	// Muat template utama dan seluruh file partial fitur
 	tmpl := template.Must(template.ParseGlob("templates/*.html"))

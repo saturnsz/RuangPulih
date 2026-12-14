@@ -44,12 +44,7 @@ function switchTab(tabName) {
 }
 
 function toggleSidebar() {
-    if (window.innerWidth <= 960) {
-        document.getElementById('sidebar').classList.toggle('open');
-        return;
-    }
-    const collapsed = document.body.classList.toggle('sidebar-collapsed');
-    localStorage.setItem('ruangpulih_sidebar_collapsed', collapsed ? '1' : '0');
+    document.getElementById('sidebar').classList.toggle('open');
 }
 
 // Pintasan dari Fitur 1 ke Fitur 3

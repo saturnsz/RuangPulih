@@ -18,27 +18,52 @@
 </head>
 
 <body data-user-name="{{ .userName }}">
-    <script>
-        if (window.innerWidth > 960 && localStorage.getItem('ruangpulih_sidebar_collapsed') === '1') {
-            document.body.classList.add('sidebar-collapsed');
-        }
-    </script>
 
-    <!-- Navigasi Sidebar Kiri & Topbar Mobile -->
+    <!-- Navigasi Sidebar Atas & Topbar Mobile -->
     {{ template "partials/sidebar" . }}
 
     <!-- Area Konten Utama -->
     <main class="main-wrapper">
-        <div class="sidebar-open-bar">
-            <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Tampilkan Sidebar"
-                title="Tampilkan Sidebar">
-                <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M21 10H3M21 18H3M21 6H3M21 14H3" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-            </button>
-            <span style="font-size: 13px; color: var(--muted); font-weight: 600;">Tampilkan Menu</span>
-        </div>
+        <!-- Navbar Pill Melayang (PRD 8.1) -->
+        <header class="prd-navbar" id="prdNavbar">
+            <div class="prd-nav-left">
+                <div class="sidebar-open-bar">
+                    <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()"
+                        aria-label="Buka atau Tutup Menu Sidebar Atas" title="Menu Sidebar Atas">
+                        <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21 10H3M21 18H3M21 6H3M21 14H3" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                </div>
+                <a href="/?tab=welcome" class="prd-nav-brand">RuangPulih</a>
+            </div>
+
+            <nav class="prd-nav-links" aria-label="Navigasi Utama">
+                <button type="button" class="prd-nav-link {{ if eq .activeTab "welcome" }}active{{ end }}"
+                    data-prd-tab="welcome" onclick="prdNavTo('welcome')">Beranda</button>
+                <button type="button" class="prd-nav-link" data-prd-tab="welcome"
+                    onclick="prdNavTo('welcome', 'section-layanan')">Layanan</button>
+                <button type="button" class="prd-nav-link {{ if eq .activeTab "dokter" }}active{{ end }}"
+                    data-prd-tab="dokter" onclick="prdNavTo('dokter')">Psikiater</button>
+                <button type="button" class="prd-nav-link" data-prd-tab="welcome"
+                    onclick="prdNavTo('welcome', 'section-cara-kerja')">Cara Kerja</button>
+                <button type="button" class="prd-nav-link {{ if eq .activeTab "jadwal" }}active{{ end }}"
+                    data-prd-tab="jadwal" onclick="prdNavTo('jadwal')">Jadwal</button>
+                <button type="button" class="prd-nav-link {{ if eq .activeTab "bantuan" }}active{{ end }}"
+                    data-prd-tab="bantuan" onclick="prdNavTo('bantuan')">Kontak</button>
+            </nav>
+
+            <div class="prd-nav-cta">
+                {{ if .isAdmin }}
+                <button type="button" class="btn btn-primary" onclick="prdNavTo('jadwal')">Kelola Jadwal</button>
+                {{ else }}
+                <button type="button" class="btn btn-primary" onclick="prdNavTo('online')">Buat Janji</button>
+                {{ end }}
+            </div>
+        </header>
+
         {{ template "partials/fitur_welcome" . }}
         {{ template "partials/fitur_dokter" . }}
         {{ template "partials/fitur_jadwal" . }}
@@ -46,10 +71,96 @@
         {{ template "partials/fitur_bantuan" . }}
     </main>
 
+    <!-- Sticky Bottom Bar Mobile (PRD Section 12) -->
+    <div class="mobile-sticky-cta" aria-label="Aksi Cepat Mobile">
+        <button type="button" class="btn btn-outline" onclick="prdNavTo('dokter')">Cari Psikiater</button>
+        {{ if .isAdmin }}
+        <button type="button" class="btn btn-primary" onclick="prdNavTo('jadwal')">Kelola Jadwal</button>
+        {{ else }}
+        <button type="button" class="btn btn-primary" onclick="prdNavTo('online')">Buat Janji</button>
+        {{ end }}
+    </div>
+
     <!-- Modal Edit Data Psikiater (Khusus Admin) -->
     {{ template "partials/modal_edit" . }}
 
     <script src="/static/js/app.js"></script>
+    <script>
+        // Layout-only helpers (PRD navbar scroll, section anchor jump, and value carousel)
+        (function () {
+            const navbar = document.getElementById('prdNavbar');
+            if (navbar) {
+                window.addEventListener('scroll', function () {
+                    navbar.classList.toggle('scrolled', window.scrollY > 16);
+                }, { passive: true });
+            }
+
+            window.prdNavTo = function (tabName, sectionId) {
+                if (typeof switchTab === 'function') {
+                    switchTab(tabName);
+                }
+                document.querySelectorAll('.prd-nav-link').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.prdTab === tabName && !sectionId);
+                });
+                if (sectionId) {
+                    requestAnimationFrame(() => {
+                        const target = document.getElementById(sectionId);
+                        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            };
+
+            const track = document.getElementById('valueCarousel');
+            const prevBtn = document.getElementById('btnCarouselPrev');
+            const nextBtn = document.getElementById('btnCarouselNext');
+
+            function syncCarouselButtons() {
+                if (!track || !prevBtn || !nextBtn) return;
+                prevBtn.disabled = track.scrollLeft <= 4;
+                nextBtn.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+            }
+
+            window.scrollValueCarousel = function (dir) {
+                if (!track) return;
+                track.scrollBy({ left: dir * 310, behavior: 'smooth' });
+            };
+
+            if (track) {
+                track.addEventListener('scroll', syncCarouselButtons, { passive: true });
+                window.addEventListener('resize', syncCarouselButtons);
+                syncCarouselButtons();
+            }
+
+            // Tutup sidebar atas saat klik di luar area menu atau tekan Escape
+            const topSidebar = document.getElementById('sidebar');
+            document.addEventListener('click', function (e) {
+                if (!topSidebar || !topSidebar.classList.contains('open')) return;
+                const clickedToggle = e.target.closest('.sidebar-toggle-btn, .mobile-actions .btn-icon-only');
+                if (!topSidebar.contains(e.target) && !clickedToggle) {
+                    topSidebar.classList.remove('open');
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && topSidebar) {
+                    topSidebar.classList.remove('open');
+                }
+            });
+
+            // Distribusikan foto dari folder pictures ke seluruh kartu dokter
+            const doctorPhotos = [
+                '/pictures/download%20(58).jpg',
+                '/pictures/download%20(57).jpg',
+                '/pictures/Stress%20Contagion%20in%20the%20Workplace_%20How%20Burnout%20Spreads%20Across%20Teams%20_%20Saffron%20%26%20Sage%20San%20Diego.jpg',
+                '/pictures/download%20(59).jpg',
+                '/pictures/%D0%AD%D1%81%D1%82%D0%B5%D1%82%D0%B8%D0%BA%D0%B0%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%B3%D0%BE%20%D0%B4%D0%BD%D1%8F.jpg'
+            ];
+            document.querySelectorAll('img[data-doctor-photo]').forEach((img, idx) => {
+                img.src = doctorPhotos[idx % doctorPhotos.length];
+            });
+        })();
+    </script>
 </body>
 
 </html>

@@ -14,6 +14,10 @@
             <div class="doctor-cards">
                 {{ range .semuaPsikiater }}
                 <div class="doctor-card" id="doc-card-{{ .ID }}">
+                    <!-- Foto profil dokter dari folder pictures -->
+                    <div class="doctor-photo-space" style="height: 120px; margin-bottom: 12px;">
+                        <img data-doctor-photo src="/pictures/download%20(58).jpg" alt="Foto {{ .Nama }}" loading="lazy">
+                    </div>
                     <span class="badge">{{ if .Poliklinik }}{{ .Poliklinik.Nama }}{{ else }}Psikiatri{{ end }}</span>
                     <h4>{{ .Nama }}</h4>
                     <div class="spec">{{ .Spesialisasi }}</div>
@@ -91,7 +95,7 @@
                         required></textarea>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;">
+                <div class="online-submit-actions">
                     <button type="submit" class="btn-primary">Buat Jadwal Online</button>
                     <button type="button" class="btn-wa" onclick="hubungiDariForm()">Chat WhatsApp</button>
                 </div>

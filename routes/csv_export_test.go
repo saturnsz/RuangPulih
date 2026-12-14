@@ -190,3 +190,28 @@ func TestAuthPagesHaveThemeToggle(t *testing.T) {
 		}
 	}
 }
+
+func TestPicturesStaticServing(t *testing.T) {
+	withProjectRoot(t)
+	gin.SetMode(gin.TestMode)
+
+	r := SetupRouter()
+	paths := []string{
+		"/pictures/download%20(57).jpg",
+		"/pictures/download%20(58).jpg",
+		"/pictures/download%20(59).jpg",
+		"/pictures/Stress%20Contagion%20in%20the%20Workplace_%20How%20Burnout%20Spreads%20Across%20Teams%20_%20Saffron%20%26%20Sage%20San%20Diego.jpg",
+		"/pictures/%D0%AD%D1%81%D1%82%D0%B5%D1%82%D0%B8%D0%BA%D0%B0%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%B3%D0%BE%20%D0%B4%D0%BD%D1%8F.jpg",
+	}
+
+	for _, p := range paths {
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, p, nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200 for %s, got %d", p, rec.Code)
+		}
+		if rec.Body.Len() == 0 {
+			t.Fatalf("expected non-empty body for %s", p)
+		}
+	}
+}

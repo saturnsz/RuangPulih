@@ -1,115 +1,442 @@
 {{ define "partials/fitur_welcome" }}
-<section id="panel-welcome" class="feature-panel {{ if eq .activeTab "welcome" }}active{{ end }}">
-    <!-- Hero Banner Selamat Datang -->
-    <div class="welcome-hero">
-        <div class="welcome-badge">
-            {{ if .isAdmin }}Panel Administrator Klinik{{ else }}Ruang Aman Kesehatan Mental{{ end }}
+<section id="panel-welcome" class="feature-panel {{ if eq .activeTab " welcome" }}active{{ end }}">
+    <!-- 8.2 Hero -->
+    <div class="prd-hero">
+        <div class="hero-blobs" aria-hidden="true">
+            <span class="hero-blob hero-blob-sage"></span>
+            <span class="hero-blob hero-blob-lavender"></span>
+            <span class="hero-blob hero-blob-blush"></span>
         </div>
-        <h1>Selamat Datang di RuangPulih, {{ .userName }}</h1>
-        <p>
-            {{ if .isAdmin }}
-            Kelola direktori dokter psikiater, pantau pengajuan jadwal konsultasi pasien, dan atur layanan klinik dalam
-            satu ruang kerja terpadu.
-            {{ else }}
-            Setiap langkah kecil menuju ketenangan sangat berarti. Di sini Anda dapat menjelajahi profil psikiater
-            terpercaya, mengatur jadwal sesi, maupun berkonsultasi secara online dengan nyaman dan terjaga privasinya.
-            {{ end }}
-        </p>
-        <div class="welcome-actions">
-            {{ if .isAdmin }}
-            <button type="button" class="btn btn-primary" onclick="switchTab('dokter')">Kelola Daftar Psikiater</button>
-            <button type="button" class="btn btn-outline" onclick="switchTab('jadwal')">Lihat Jadwal Masuk</button>
-            {{ else }}
-            <button type="button" class="btn btn-primary" onclick="switchTab('online')">Mulai Konsultasi Online</button>
-            <button type="button" class="btn btn-outline" onclick="switchTab('dokter')">Lihat Daftar Psikiater</button>
-            {{ end }}
+
+        <div class="hero-main-grid">
+            <div>
+                <p class="hero-eyebrow">
+                    {{ if .isAdmin }}PANEL ADMINISTRATOR KLINIK RUANGPULIH{{ else }}KONSULTASI PSIKIATER ONLINE & TATAP
+                    MUKA{{ end }}
+                </p>
+                <h1 class="hero-headline">
+                    <span class="hero-headline-line">RUANG AMAN</span>
+                    <span class="hero-headline-line">
+                        <span class="hero-inline-img-space">
+                            <img src="/pictures/download%20(57).jpg" alt="Sesi konsultasi psikiater yang hangat">
+                        </span>
+                        <span>UNTUK</span>
+                    </span>
+                    <span class="hero-headline-line">MULAI PULIH</span>
+                </h1>
+                <div class="hero-ctas">
+                    {{ if .isAdmin }}
+                    <button type="button" class="btn btn-primary" onclick="prdNavTo('jadwal')">Kelola Jadwal</button>
+                    <button type="button" class="btn btn-outline" onclick="prdNavTo('dokter')">Cari Psikiater</button>
+                    {{ else }}
+                    <button type="button" class="btn btn-primary" onclick="prdNavTo('online')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                        Buat Janji
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="prdNavTo('dokter')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        Cari Psikiater
+                    </button>
+                    {{ end }}
+                </div>
+            </div>
+
+            <!-- Foto psikiater di sisi kanan hero -->
+            <div class="hero-photo-space">
+                <img src="/pictures/download%20(58).jpg"
+                    alt="Psikiater RuangPulih mendengarkan dengan tenang dalam sesi konsultasi">
+            </div>
+
+            <!-- Sinyal kepercayaan nyata (tanpa angka rekaan) -->
+            <div class="hero-stats">
+                <div class="hero-stat-item">
+                    <span class="stat-val">{{ .total }}</span>
+                    <span class="stat-lbl">Psikiater aktif</span>
+                </div>
+                <div class="hero-stat-item">
+                    <span class="stat-val">{{ len .konsultasis }}</span>
+                    <span class="stat-lbl">{{ if .isAdmin }}Total janji sesi{{ else }}Sesi Anda{{ end }}</span>
+                </div>
+                <div class="hero-stat-item">
+                    <span class="stat-val">STR & SIP</span>
+                    <span class="stat-lbl">Terverifikasi resmi</span>
+                </div>
+                <div class="hero-stat-item">
+                    <span class="stat-val">Privat</span>
+                    <span class="stat-lbl">Kerahasiaan terjaga</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-bottom-row">
+            <p class="hero-subcopy">
+                Halo <strong>{{ .userName }}</strong>. Dari keluhan pertama hingga perawatan lanjutan, RuangPulih
+                mempertemukan Anda dengan psikiater berlisensi dalam ruang konsultasi yang privat, hangat, dan tanpa
+                penghakiman.
+            </p>
+            <a href="#section-values" class="scroll-pill">⌄ Scroll</a>
         </div>
     </div>
 
-    <!-- Ringkasan 3 Fitur Utama -->
-    <div class="welcome-grid">
-        <div class="welcome-card">
-            <div class="welcome-card-top">
-                <div class="nav-icon icon-teal">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <!-- 8.3 Section "Semua yang Anda butuhkan" (Carousel Nilai Jual) -->
+    <section id="section-values" class="prd-section">
+        <div class="section-header-split">
+            <div>
+                <h2 class="section-h2">Semua yang Anda butuhkan<br>untuk pulih dalam satu ruang.</h2>
+                <p class="section-lead">Mencari bantuan tidak seharusnya rumit. RuangPulih menyatukan psikiater, jadwal,
+                    dan tindak lanjut perawatan dalam satu pengalaman yang tenang dan terkoordinasi.</p>
+            </div>
+            <div class="carousel-controls">
+                <button type="button" id="btnCarouselPrev" class="carousel-arrow-pill" onclick="scrollValueCarousel(-1)"
+                    aria-label="Geser kartu ke kiri">‹</button>
+                <button type="button" id="btnCarouselNext" class="carousel-arrow-pill" onclick="scrollValueCarousel(1)"
+                    aria-label="Geser kartu ke kanan">›</button>
+            </div>
+        </div>
+
+        <div id="valueCarousel" class="value-carousel" tabindex="0" aria-label="Nilai jual RuangPulih">
+            <article class="value-card">
+                <div class="value-card-photo-space">
+                    <img src="/pictures/download%20(57).jpg" alt="Asesmen menyeluruh bersama psikiater" loading="lazy">
+                </div>
+                <div class="value-card-overlay">
+                    <h3>Asesmen Menyeluruh</h3>
+                    <p>Dari wawancara klinis hingga rencana perawatan yang disusun khusus untuk Anda.</p>
+                </div>
+            </article>
+            <article class="value-card">
+                <div class="value-card-photo-space">
+                    <img src="/pictures/download%20(58).jpg" alt="Psikiater berlisensi STR dan SIP" loading="lazy">
+                </div>
+                <div class="value-card-overlay">
+                    <h3>Psikiater Terverifikasi</h3>
+                    <p>Setiap dokter memiliki STR & SIP aktif dan melalui proses kurasi kami.</p>
+                </div>
+            </article>
+            <article class="value-card">
+                <div class="value-card-photo-space">
+                    <img src="/pictures/Stress%20Contagion%20in%20the%20Workplace_%20How%20Burnout%20Spreads%20Across%20Teams%20_%20Saffron%20%26%20Sage%20San%20Diego.jpg"
+                        alt="Ruang konsultasi privat dan rahasia" loading="lazy">
+                </div>
+                <div class="value-card-overlay">
+                    <h3>Privat & Rahasia</h3>
+                    <p>Data dan percakapan Anda dilindungi dengan standar kerahasiaan medis.</p>
+                </div>
+            </article>
+            <article class="value-card">
+                <div class="value-card-photo-space">
+                    <img src="/pictures/%D0%AD%D1%81%D1%82%D0%B5%D1%82%D0%B8%D0%BA%D0%B0%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%B3%D0%BE%20%D0%B4%D0%BD%D1%8F.jpg"
+                        alt="Penjadwalan konsultasi yang fleksibel" loading="lazy">
+                </div>
+                <div class="value-card-overlay">
+                    <h3>Jadwal Fleksibel</h3>
+                    <p>Pilih dokter dan waktu, lalu konsultasi lewat video, chat, atau tatap muka.</p>
+                </div>
+            </article>
+            <article class="value-card">
+                <div class="value-card-photo-space">
+                    <img src="/pictures/download%20(59).jpg" alt="Pendampingan dan perawatan berkelanjutan"
+                        loading="lazy">
+                </div>
+                <div class="value-card-overlay">
+                    <h3>Perawatan Berkelanjutan</h3>
+                    <p>Kontrol rutin dan pemantauan perkembangan, tanpa mengulang cerita dari awal.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 8.4 Section "Dukungan ahli untuk berbagai kondisi kesehatan jiwa" (Grid 4x2) -->
+    <section id="section-layanan" class="prd-section">
+        <div class="section-header-split">
+            <div>
+                <h2 class="section-h2">Dukungan ahli untuk<br>berbagai kondisi kesehatan jiwa</h2>
+                <p class="section-lead">Temukan psikiater yang sesuai dengan kebutuhan Anda, tanpa harus mengira-ngira
+                    harus mulai dari mana.</p>
+            </div>
+            <div class="hero-ctas">
+                <button type="button" class="btn btn-primary" onclick="prdNavTo('online')">Buat Janji</button>
+                <button type="button" class="btn btn-outline" onclick="prdNavTo('dokter')">Cari Psikiater</button>
+            </div>
+        </div>
+
+        <div class="conditions-grid">
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                        <line x1="9" y1="9" x2="9.01" y2="9" />
+                        <line x1="15" y1="9" x2="15.01" y2="9" />
+                    </svg>
+                </span>
+                <span class="condition-name">Kecemasan & Panik</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <path d="M12 21a9 9 0 1 0-9-9c0 4.97 4.03 9 9 9z" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                </span>
+                <span class="condition-name">Depresi</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </span>
+                <span class="condition-name">Gangguan Tidur</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                </span>
+                <span class="condition-name">Trauma & PTSD</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                </span>
+                <span class="condition-name">ADHD</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                </span>
+                <span class="condition-name">Gangguan Bipolar</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                         <circle cx="9" cy="7" r="4" />
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                     </svg>
-                </div>
-                <span class="badge">{{ .total }} Dokter</span>
-            </div>
-            <h3>1. Daftar Psikiater</h3>
-            <p>Telusuri dokter spesialis kedokteran jiwa berdasarkan poliklinik, keahlian, dan estimasi tarif
-                konsultasi.</p>
-            <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="switchTab('dokter')">Buka
-                Direktori →</button>
+                </span>
+                <span class="condition-name">Anak & Remaja</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="condition-card" onclick="prdNavTo('dokter')">
+                <span class="condition-tile" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                    </svg>
+                </span>
+                <span class="condition-name">Stres & Burnout</span>
+                <span class="condition-arrow" aria-hidden="true">→</span>
+            </button>
         </div>
 
-        <div class="welcome-card">
-            <div class="welcome-card-top">
-                <div class="nav-icon icon-blue">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                </div>
-                <span class="badge-status">{{ len .konsultasis }} Sesi</span>
+        <button type="button" class="section-foot-link" onclick="prdNavTo('dokter')">
+            Lihat semua kondisi & direktori psikiater →
+        </button>
+    </section>
+
+    <!-- 8.5 #5: Cara Kerja -->
+    <section id="section-cara-kerja" class="prd-section">
+        <div class="section-header-split">
+            <div>
+                <h2 class="section-h2">Cara kerja RuangPulih</h2>
+                <p class="section-lead">Alur konsultasi yang jelas sejak langkah pertama hingga pemantauan lanjutan.</p>
             </div>
-            <h3>2. Jadwal Konsultasi</h3>
-            <p>{{ if .isAdmin }}Pantau dan konfirmasi seluruh pengajuan janji temu konsultasi dari pasien.{{ else
-                }}Lihat status konfirmasi janji temu, jam sesi, dan riwayat konsultasi Anda.{{ end }}</p>
-            <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="switchTab('jadwal')">Lihat
-                Jadwal →</button>
+        </div>
+        <div class="steps-grid-4">
+            <div class="step-card-prd">
+                <span class="step-num-pill">1</span>
+                <h3>Ceritakan keluhan</h3>
+                <p>Sampaikan kondisi atau topik yang sedang Anda hadapi secara singkat dan privat.</p>
+            </div>
+            <div class="step-card-prd">
+                <span class="step-num-pill">2</span>
+                <h3>Pilih psikiater</h3>
+                <p>Bandingkan poliklinik, bidang keahlian, tarif, dan ketersediaan waktu dokter.</p>
+            </div>
+            <div class="step-card-prd">
+                <span class="step-num-pill">3</span>
+                <h3>Konsultasi</h3>
+                <p>Lakukan sesi melalui Video Call, Chat WhatsApp, atau Tatap Muka di klinik.</p>
+            </div>
+            <div class="step-card-prd">
+                <span class="step-num-pill">4</span>
+                <h3>Tindak lanjut</h3>
+                <p>Pantau status jadwal dan riwayat sesi Anda secara teratur di menu Jadwal.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8.5 #6: Psikiater Kami -->
+    <section class="prd-section">
+        <div class="section-header-split">
+            <div>
+                <h2 class="section-h2">Psikiater kami</h2>
+                <p class="section-lead">Dokter spesialis kedokteran jiwa (Sp.KJ) dengan praktik yang hangat dan berbasis
+                    ilmu.</p>
+            </div>
+            <button type="button" class="btn btn-outline" onclick="prdNavTo('dokter')">Lihat Semua Dokter</button>
         </div>
 
-        <div class="welcome-card">
-            <div class="welcome-card-top">
-                <div class="nav-icon icon-amber">
-                    <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M7 8.5H12M7 12H15M9.68375 18H16.2C17.8802 18 18.7202 18 19.362 17.673C19.9265 17.3854 20.3854 16.9265 20.673 16.362C21 15.7202 21 14.8802 21 13.2V7.8C21 6.11984 21 5.27976 20.673 4.63803C20.3854 4.07354 19.9265 3.6146 19.362 3.32698C18.7202 3 17.8802 3 16.2 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V20.3355C3 20.8684 3 21.1348 3.10923 21.2716C3.20422 21.3906 3.34827 21.4599 3.50054 21.4597C3.67563 21.4595 3.88367 21.2931 4.29976 20.9602L6.68521 19.0518C7.17252 18.662 7.41617 18.4671 7.68749 18.3285C7.9282 18.2055 8.18443 18.1156 8.44921 18.0613C8.74767 18 9.0597 18 9.68375 18Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
+        <div class="prd-doctors-track">
+            {{ range .semuaPsikiater }}
+            <article class="prd-doctor-card">
+                <!-- Foto profil dokter dari folder pictures -->
+                <div class="doctor-photo-space">
+                    <img data-doctor-photo src="/pictures/download%20(58).jpg" alt="Foto {{ .Nama }}" loading="lazy">
                 </div>
-                <span class="badge">Online</span>
+                <div>
+                    <span class="badge">{{ if .Poliklinik }}{{ .Poliklinik.Nama }}{{ else }}Psikiatri{{ end }}</span>
+                    <h4 style="margin: 10px 0 4px; font-size: 16px;">{{ .Nama }}</h4>
+                    <p style="margin: 0 0 8px; font-size: 13px; color: var(--muted);">{{ .Spesialisasi }}</p>
+                    <div class="tarif-text" data-tarif="{{ .Tarif }}" style="font-weight: 700; color: var(--accent);">Rp
+                        {{ .Tarif }}</div>
+                </div>
+                <button type="button" class="btn btn-secondary" style="width: 100%;"
+                    onclick="pilihDokterUntukOnline('{{ .ID }}')">
+                    Lihat Jadwal
+                </button>
+            </article>
+            {{ else }}
+            <div class="card empty">Belum ada data psikiater yang terdaftar.</div>
+            {{ end }}
+        </div>
+    </section>
+
+    <!-- 8.5 #7: Psikiater vs Psikolog -->
+    <section class="prd-section">
+        <div class="section-header-split">
+            <div>
+                <h2 class="section-h2">Psikiater atau Psikolog?</h2>
+                <p class="section-lead">Memahami perbedaan peran membantu Anda memilih dukungan awal yang tepat.</p>
             </div>
-            <h3>3. Konsultasi Online</h3>
-            <p>Pilih dokter pilihan Anda, hubungi langsung melalui WhatsApp, atau atur jadwal sesi video/chat.</p>
-            <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="switchTab('online')">Pilih
-                Dokter →</button>
+        </div>
+        <div class="compare-grid">
+            <div class="compare-card">
+                <h3>Psikiater (dr., Sp.KJ)</h3>
+                <p>Dokter spesialis kedokteran jiwa yang dapat melakukan evaluasi medis menyeluruh, menegakkan diagnosis
+                    klinis, memberikan psikoterapi, serta meresepkan dan memantau terapi obat bila diperlukan.</p>
+            </div>
+            <div class="compare-card">
+                <h3>Psikolog Klinis</h3>
+                <p>Tenaga profesional psikologi yang berfokus pada asesmen psikologis dan psikoterapi/konseling. Pada
+                    beberapa kondisi, perawatan dapat dikombinasikan bersama psikiater untuk hasil yang optimal.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8.5 #9: FAQ -->
+    <section class="prd-section">
+        <div class="section-header-split">
+            <div>
+                <h2 class="section-h2">Pertanyaan yang sering diajukan</h2>
+            </div>
+        </div>
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>Apakah identitas dan isi keluhan saya dijaga kerahasiaannya?</summary>
+                <p>Ya. Seluruh data keluhan dan riwayat konsultasi Anda dikelola secara privat dan hanya diakses oleh
+                    pihak klinis yang berwenang sesuai standar kerahasiaan medis.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Apakah psikiater bisa memberikan resep obat melalui konsultasi online?</summary>
+                <p>Evaluasi kebutuhan terapi obat sepenuhnya menjadi kewenangan klinis psikiater setelah sesi wawancara
+                    medis dilakukan sesuai regulasi telemedisin yang berlaku.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Apa perbedaan konsultasi online dan tatap muka?</summary>
+                <p>Anda dapat memilih Video Call atau Chat untuk kenyamanan dari rumah, atau memilih sesi Tatap Muka di
+                    klinik bila membutuhkan pertemuan langsung dengan dokter.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Bagaimana jika saya mengalami kendala teknis atau ingin bertanya ke admin?</summary>
+                <p>Silakan buka menu 4. Bantuan & Laporan atau gunakan tombol Kontak pada navbar untuk mengirim tiket
+                    pertanyaan langsung ke admin klinik.</p>
+            </details>
+        </div>
+    </section>
+
+    <!-- 11.3 Banner Bantuan Darurat -->
+    <div class="emergency-banner" role="region" aria-label="Informasi Bantuan Darurat">
+        <div>
+            <strong>Butuh Bantuan Darurat Segera?</strong>
+            <p>Jika Anda atau seseorang sedang dalam bahaya atau berpikir untuk menyakiti diri sendiri, segera hubungi
+                layanan darurat atau datang ke IGD terdekat. Layanan konseling krisis Kemenkes: <strong>119 ext.
+                    8</strong>. Konsultasi online tidak menggantikan layanan gawat darurat.</p>
+        </div>
+        <div class="hero-ctas">
+            <a href="tel:119" class="btn btn-outline">Hubungi 119</a>
+            <button type="button" class="btn btn-secondary" onclick="prdNavTo('bantuan')">Hubungi Admin</button>
         </div>
     </div>
 
-    <!-- Panduan Alur Singkat -->
-    <div class="card">
-        <div class="card-header-flex">
-            <div class="card-title">Langkah Mudah Memulai Konsultasi</div>
+    <!-- 8.5 #11: CTA Penutup -->
+    <div class="closing-cta">
+        <div>
+            <h2>Siap memulai langkah pertama hari ini?</h2>
+            <p>Anda tidak harus melewati ini sendirian. Pilih psikiater dan jadwalkan sesi dengan tenang.</p>
         </div>
-        <div class="steps-grid">
-            <div class="step-item">
-                <span class="step-num">1</span>
-                <div>
-                    <strong>Pilih Dokter Psikiater</strong>
-                    <p>Sesuaikan pilihan dokter berdasarkan poliklinik dan bidang keahlian yang Anda butuhkan.</p>
-                </div>
-            </div>
-            <div class="step-item">
-                <span class="step-num">2</span>
-                <div>
-                    <strong>Tentukan Metode & Waktu</strong>
-                    <p>Ajukan jadwal via Video Call, Chat, maupun Tatap Muka, atau sapa dokter terlebih dahulu.</p>
-                </div>
-            </div>
-            <div class="step-item">
-                <span class="step-num">3</span>
-                <div>
-                    <strong>Pantau Status Jadwal</strong>
-                    <p>Cek kode reservasi dan konfirmasi jadwal sesi Anda pada menu Jadwal Konsultasi.</p>
-                </div>
-            </div>
-        </div>
+        {{ if .isAdmin }}
+        <button type="button" class="btn btn-primary" onclick="prdNavTo('jadwal')">Kelola Jadwal</button>
+        {{ else }}
+        <button type="button" class="btn btn-primary" onclick="prdNavTo('online')">Buat Janji</button>
+        {{ end }}
     </div>
+
+    <!-- 8.5 #12: Footer -->
+    <footer class="prd-footer">
+        <div>
+            <strong>RuangPulih</strong> · Layanan konsultasi online tidak menggantikan layanan gawat darurat.
+        </div>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+            <button type="button" class="prd-nav-link" onclick="prdNavTo('welcome')">Beranda</button>
+            <button type="button" class="prd-nav-link" onclick="prdNavTo('dokter')">Psikiater</button>
+            <button type="button" class="prd-nav-link" onclick="prdNavTo('jadwal')">Jadwal</button>
+            <button type="button" class="prd-nav-link" onclick="prdNavTo('bantuan')">Bantuan & Laporan</button>
+        </div>
+    </footer>
 </section>
 {{ end }}
