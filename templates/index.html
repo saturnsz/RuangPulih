@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konsultasi Psikiater — Dashboard Klinik</title>
+    <style>
+        :root {
+            --bg: #f4f7f9;
+            --card: #ffffff;
+            --primary: #0f766e;
+            --primary-hover: #115e59;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --warning: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 32px 16px;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            color: #0f172a;
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 14px;
+        }
+
+        .card-header .card-title {
+            margin: 0;
+        }
+
+        .grid-form {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1.5fr 1.2fr auto;
+            gap: 10px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1.5fr 1.5fr 1.5fr auto auto;
+            gap: 10px;
+        }
+
+        .booking-form {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 2.5fr auto;
+            gap: 10px;
+        }
+
+        input,
+        select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            background: #fff;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button,
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text);
+        }
+
+        .btn-edit {
+            background: #fef3c7;
+            color: var(--warning);
+            padding: 6px 12px;
+            font-size: 13px;
+            margin-right: 4px;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-approve {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 6px 10px;
+            font-size: 12px;
+            margin-right: 4px;
+        }
+
+        .btn-export {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        .btn-export:hover {
+            background: #d1fae5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .badge {
+            background: #ccfbf1;
+            color: #0f766e;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-status {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--card);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 440px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--muted);
+            padding: 0 4px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 768px) {
+
+            .grid-form,
+            .filter-form,
+            .booking-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Sistem Informasi Konsultasi Psikiater</h1>
+                <p>
+                    Selamat datang, <strong>{{ .userName }}</strong>
+                    <span class="badge" style="margin-left: 6px; text-transform: uppercase;">{{ .userRole }}</span>
+                </p>
+            </div>
+            <a href="/logout" class="btn btn-delete">Logout</a>
+        </div>
+
+        <!-- Form Tambah Psikiater (Khusus Admin) -->
+        {{ if .isAdmin }}
+        <div class="card">
+            <div class="card-title">Tambah Data Psikiater</div>
+            <form id="formTambah" class="grid-form">
+                <input type="text" id="nama" placeholder="Nama lengkap & gelar" required>
+                <select id="poliklinik_id" required>
+                    <option value="">-- Pilih Poliklinik --</option>
+                    {{ range .polikliniks }}
+                    <option value="{{ .ID }}">{{ .Nama }}</option>
+                    {{ end }}
+                </select>
+                <input type="text" id="spesialisasi" placeholder="Spesialisasi" required>
+                <input type="number" id="tarif" placeholder="Tarif (Rp)" required>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </form>
+        </div>
+        {{ end }}
+
+        <!-- Filter Pencarian Psikiater -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Direktori Psikiater (<span class="badge">Total: {{ .total }}</span>)</div>
+                {{ if .isAdmin }}
+                <a href="/psikiater/export/csv?nama={{ .nama }}&poliklinik_id={{ .poliklinikID }}&spesialisasi={{ .spesialisasi }}"
+                    class="btn btn-export" id="btnExportPsikiater">Export CSV</a>
+                {{ end }}
+            </div>
+            <form method="GET" action="/" class="filter-form" id="formFilterPsikiater">
+                <input type="text" name="nama" value="{{ .nama }}" placeholder="Cari nama dokter...">
+                <select name="poliklinik_id">
+                    <option value="">Semua Poliklinik</option>
+                    {{ range .polikliniks }}
+                    <option value="{{ .ID }}" {{ if eq (printf "%d" .ID) $.poliklinikID }}selected{{ end }}>{{ .Nama }}</option>
+                    {{ end }}
+                </select>
+                <input type="text" name="spesialisasi" value="{{ .spesialisasi }}" placeholder="Filter spesialisasi...">
+                <button type="submit" class="btn-primary">Filter</button>
+                <a href="/" class="btn btn-secondary">Reset</a>
+            </form>
+
+            <table style="margin-top: 16px;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Psikiater</th>
+                        <th>Poliklinik</th>
+                        <th>Spesialisasi</th>
+                        <th>Tarif Konsultasi</th>
+                        {{ if .isAdmin }}<th>Aksi</th>{{ end }}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ range .psikiater }}
+                    <tr>
+                        <td>{{ .ID }}</td>
+                        <td><strong>{{ .Nama }}</strong></td>
+                        <td><span class="badge">{{ if .Poliklinik }}{{ .Poliklinik.Nama }}{{ else }}-{{ end }}</span>
+                        </td>
+                        <td>{{ .Spesialisasi }}</td>
+                        <td class="tarif-text" data-tarif="{{ .Tarif }}">Rp {{ .Tarif }}</td>
+                        {{ if $.isAdmin }}
+                        <td>
+                            <button type="button" class="btn-edit" data-id="{{ .ID }}">Edit</button>
+                            <button type="button" class="btn-delete" onclick="hapusPsikiater({{ .ID }})">Hapus</button>
+                        </td>
+                        {{ end }}
+                    </tr>
+                    {{ else }}
+                    <tr>
+                        <td colspan="{{ if .isAdmin }}6{{ else }}5{{ end }}" class="empty">Belum ada data psikiater yang
+                            sesuai.</td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Panel Pengajuan & Daftar Jadwal Konsultasi -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">{{ if .isAdmin }}Daftar Janji Konsultasi Masuk{{ else }}Ajukan & Riwayat Jadwal
+                    Konsultasi Saya{{ end }}</div>
+                {{ if .isAdmin }}
+                <a href="/konsultasi/export/csv" class="btn btn-export" id="btnExportKonsultasi">Export CSV</a>
+                {{ end }}
+            </div>
+
+            {{ if not .isAdmin }}
+            <form id="formBooking" class="booking-form" style="margin-bottom: 18px;">
+                <select id="bookingPsikiaterId" required>
+                    <option value="">-- Pilih Dokter Psikiater --</option>
+                    {{ range .psikiater }}
+                    <option value="{{ .ID }}">{{ .Nama }} ({{ .Spesialisasi }})</option>
+                    {{ end }}
+                </select>
+                <input type="date" id="bookingTanggal" required>
+                <input type="text" id="bookingKeluhan" placeholder="Ringkasan keluhan / keperluan konsultasi" required>
+                <button type="submit" class="btn-primary">Buat Janji</button>
+            </form>
+            {{ end }}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        {{ if .isAdmin }}<th>Nama Pasien</th>{{ end }}
+                        <th>Psikiater</th>
+                        <th>Tanggal</th>
+                        <th>Keluhan</th>
+                        <th>Status</th>
+                        {{ if .isAdmin }}<th>Kelola</th>{{ end }}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ range .konsultasis }}
+                    <tr>
+                        <td>#{{ .ID }}</td>
+                        {{ if $.isAdmin }}<td><strong>{{ .Pasien.Nama }}</strong></td>{{ end }}
+                        <td>{{ .Psikiater.Nama }}</td>
+                        <td>{{ .Tanggal }}</td>
+                        <td>{{ .Keluhan }}</td>
+                        <td><span class="badge-status">{{ .Status }}</span></td>
+                        {{ if $.isAdmin }}
+                        <td>
+                            <button type="button" class="btn-approve"
+                                onclick="ubahStatusKonsultasi({{ .ID }}, 'Terjadwal')">Konfirmasi</button>
+                            <button type="button" class="btn-edit"
+                                onclick="ubahStatusKonsultasi({{ .ID }}, 'Selesai')">Selesai</button>
+                        </td>
+                        {{ end }}
+                    </tr>
+                    {{ else }}
+                    <tr>
+                        <td colspan="{{ if .isAdmin }}7{{ else }}5{{ end }}" class="empty">Belum ada jadwal konsultasi.
+                        </td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Popup Edit Psikiater -->
+    <div id="modalEdit" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Edit Data Psikiater</h3>
+                <button type="button" class="btn-close" onclick="tutupModal()">×</button>
+            </div>
+            <form id="formEdit">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editNama">Nama Psikiater</label>
+                    <input type="text" id="editNama" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPoliklinikId">Poliklinik</label>
+                    <select id="editPoliklinikId" required>
+                        {{ range .polikliniks }}
+                        <option value="{{ .ID }}">{{ .Nama }}</option>
+                        {{ end }}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editSpesialisasi">Spesialisasi</label>
+                    <input type="text" id="editSpesialisasi" required>
+                </div>
+                <div class="form-group">
+                    <label for="editTarif">Tarif Konsultasi (Rp)</label>
+                    <input type="number" id="editTarif" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="tutupModal()">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Format Rupiah
+        document.querySelectorAll('.tarif-text').forEach(el => {
+            const nilai = parseInt(el.dataset.tarif, 10);
+            if (!isNaN(nilai)) el.textContent = 'Rp ' + nilai.toLocaleString('id-ID');
+        });
+
+        // Tambah Psikiater (Admin)
+        const formTambah = document.getElementById('formTambah');
+        if (formTambah) {
+            formTambah.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const payload = {
+                    nama: document.getElementById('nama').value,
+                    poliklinik_id: parseInt(document.getElementById('poliklinik_id').value, 10),
+                    spesialisasi: document.getElementById('spesialisasi').value,
+                    tarif: parseInt(document.getElementById('tarif').value, 10)
+                };
+                const res = await fetch('/psikiater', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) window.location.reload();
+                else alert('Gagal menambahkan data psikiater.');
+            });
+        }
+
+        // Modal Edit Psikiater (Admin)
+        document.querySelectorAll('.btn-edit[data-id]').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const id = this.dataset.id;
+                const res = await fetch('/psikiater/' + id);
+                if (!res.ok) return alert('Data psikiater tidak ditemukan.');
+
+                const hasil = await res.json();
+                document.getElementById('editId').value = hasil.data.id;
+                document.getElementById('editNama').value = hasil.data.nama;
+                if (hasil.data.poliklinik_id) {
+                    document.getElementById('editPoliklinikId').value = hasil.data.poliklinik_id;
+                }
+                document.getElementById('editSpesialisasi').value = hasil.data.spesialisasi;
+                document.getElementById('editTarif').value = hasil.data.tarif;
+                document.getElementById('modalEdit').classList.add('active');
+            });
+        });
+
+        function tutupModal() {
+            document.getElementById('modalEdit').classList.remove('active');
+        }
+
+        document.getElementById('formEdit').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const payload = {
+                nama: document.getElementById('editNama').value,
+                poliklinik_id: parseInt(document.getElementById('editPoliklinikId').value, 10),
+                spesialisasi: document.getElementById('editSpesialisasi').value,
+                tarif: parseInt(document.getElementById('editTarif').value, 10)
+            };
+            const res = await fetch('/psikiater/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) window.location.reload();
+            else alert('Gagal memperbarui data psikiater.');
+        });
+
+        async function hapusPsikiater(id) {
+            if (!confirm('Yakin ingin menghapus data psikiater ini?')) return;
+            const res = await fetch('/psikiater/' + id, { method: 'DELETE' });
+            if (res.ok) window.location.reload();
+            else alert('Gagal menghapus data.');
+        }
+
+        // Ajukan Janji Konsultasi (Pasien)
+        const formBooking = document.getElementById('formBooking');
+        if (formBooking) {
+            formBooking.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const payload = {
+                    psikiater_id: parseInt(document.getElementById('bookingPsikiaterId').value, 10),
+                    tanggal: document.getElementById('bookingTanggal').value,
+                    keluhan: document.getElementById('bookingKeluhan').value
+                };
+                const res = await fetch('/konsultasi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) window.location.reload();
+                else alert('Gagal mengajukan jadwal konsultasi.');
+            });
+        }
+
+        // Ubah Status Konsultasi (Admin)
+        async function ubahStatusKonsultasi(id, status) {
+            const res = await fetch('/konsultasi/' + id + '/status', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: status })
+            });
+            if (res.ok) window.location.reload();
+            else alert('Gagal mengubah status konsultasi.');
+        }
+
+        {{ if .isAdmin }}
+        // Sinkronkan filter aktif ke tombol Export CSV Psikiater (Admin)
+        const btnExportPsikiater = document.getElementById('btnExportPsikiater');
+        const formFilterPsikiater = document.getElementById('formFilterPsikiater');
+        if (btnExportPsikiater && formFilterPsikiater) {
+            btnExportPsikiater.addEventListener('click', function () {
+                const params = new URLSearchParams(new FormData(formFilterPsikiater));
+                this.href = '/psikiater/export/csv?' + params.toString();
+            });
+        }
+        {{ end }}
+    </script>
+</body>
+
+</html>
