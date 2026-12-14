@@ -1,0 +1,68 @@
+{{ define "partials/fitur_jadwal" }}
+<section id="panel-jadwal" class="feature-panel {{ if eq .activeTab "jadwal" }}active{{ end }}">
+    <div class="page-header">
+        <h1>{{ if .isAdmin }}Manajemen Jadwal Konsultasi Pasien{{ else }}Jadwal Konsultasi Anda{{ end }}</h1>
+        <p>Pantau status pengajuan sesi konsultasi, tanggal pertemuan, dan rekap riwayat layanan.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header-flex">
+            <div class="card-title">Daftar Sesi Konsultasi (<span class="badge">{{ len .konsultasis }} Sesi</span>)
+            </div>
+            <div style="display: flex; gap: 8px;">
+                {{ if not .isAdmin }}
+                <button type="button" class="btn-primary" onclick="switchTab('online')">+ Buat Jadwal Baru</button>
+                {{ end }}
+                {{ if .isAdmin }}
+                <a href="/konsultasi/export/csv" class="btn btn-secondary" id="btnExportKonsultasi">Export CSV</a>
+                {{ end }}
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        {{ if .isAdmin }}<th>Pasien</th>{{ end }}
+                        <th>Psikiater</th>
+                        <th>Metode</th>
+                        <th>Tanggal & Jam</th>
+                        <th>Keluhan</th>
+                        <th>Status</th>
+                        {{ if .isAdmin }}<th>Kelola</th>{{ end }}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ range .konsultasis }}
+                    <tr>
+                        <td><strong>#KSL-{{ .ID }}</strong></td>
+                        {{ if $.isAdmin }}<td>{{ .Pasien.Nama }}</td>{{ end }}
+                        <td>{{ .Psikiater.Nama }}</td>
+                        <td><span class="badge">{{ .Metode }}</span></td>
+                        <td>{{ .Tanggal }} • <strong>{{ .Jam }} WIB</strong></td>
+                        <td>{{ .Keluhan }}</td>
+                        <td><span class="badge-status">{{ .Status }}</span></td>
+                        {{ if $.isAdmin }}
+                        <td>
+                            <button type="button" class="btn-approve"
+                                onclick="ubahStatusKonsultasi({{ .ID }}, 'Terjadwal')">Konfirmasi</button>
+                            <button type="button" class="btn-edit"
+                                onclick="ubahStatusKonsultasi({{ .ID }}, 'Selesai')">Selesai</button>
+                        </td>
+                        {{ end }}
+                    </tr>
+                    {{ else }}
+                    <tr>
+                        <td colspan="{{ if .isAdmin }}8{{ else }}6{{ end }}" class="empty">
+                            Belum ada jadwal konsultasi. Silakan pilih dokter pada menu <strong>3. Konsultasi
+                                Online</strong>.
+                        </td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{{ end }}

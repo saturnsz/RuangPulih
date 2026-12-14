@@ -1,0 +1,102 @@
+{{ define "partials/fitur_online" }}
+<section id="panel-online" class="feature-panel {{ if eq .activeTab "online" }}active{{ end }}">
+    <div class="page-header">
+        <h1>Konsultasi Online & Buat Janji</h1>
+        <p>Pilih dokter psikiater yang sesuai, hubungi secara langsung, atau jadwalkan sesi konsultasi online.</p>
+    </div>
+
+    <div class="online-layout">
+        <!-- Kolom Kiri: Pilihan Kartu Dokter -->
+        <div class="card">
+            <div class="card-header-flex">
+                <div class="card-title">1. Pilih Dokter Psikiater Tersedia</div>
+            </div>
+            <div class="doctor-cards">
+                {{ range .semuaPsikiater }}
+                <div class="doctor-card" id="doc-card-{{ .ID }}">
+                    <span class="badge">{{ if .Poliklinik }}{{ .Poliklinik.Nama }}{{ else }}Psikiatri{{ end }}</span>
+                    <h4>{{ .Nama }}</h4>
+                    <div class="spec">{{ .Spesialisasi }}</div>
+                    <div class="fee tarif-text" data-tarif="{{ .Tarif }}">Rp {{ .Tarif }}</div>
+                    <div class="doctor-card-actions">
+                        <button type="button" class="btn-outline" onclick="selectDoctorCard('{{ .ID }}')">Pilih
+                            Jadwal</button>
+                        <button type="button" class="btn-wa"
+                            onclick="hubungiDokterLangsung('{{ .Nama }}', '{{ .NoWhatsApp }}')">Hubungi</button>
+                    </div>
+                </div>
+                {{ else }}
+                <div class="empty">Belum ada dokter psikiater yang terdaftar.</div>
+                {{ end }}
+            </div>
+        </div>
+
+        <!-- Kolom Kanan: Form Buat Jadwal Online & Hubungi -->
+        <div class="card">
+            <div class="card-header-flex">
+                <div class="card-title">2. Atur Jadwal atau Hubungi Dokter</div>
+            </div>
+
+            <form id="formKonsultasiOnline">
+                <div class="form-group">
+                    <label for="onlinePsikiaterId">Dokter Psikiater Pilihan</label>
+                    <select id="onlinePsikiaterId" required onchange="onDoctorSelectChange()">
+                        <option value="">-- Pilih Dokter Psikiater --</option>
+                        {{ range .semuaPsikiater }}
+                        <option value="{{ .ID }}" data-nama="{{ .Nama }}" data-spesialisasi="{{ .Spesialisasi }}"
+                            data-tarif="{{ .Tarif }}" data-wa="{{ .NoWhatsApp }}">
+                            {{ .Nama }} — {{ .Spesialisasi }}
+                        </option>
+                        {{ end }}
+                    </select>
+                </div>
+
+                <div id="doctorInfoBox" class="selected-doctor-banner" style="display: none;">
+                    <div><strong>Dokter:</strong> <span id="infoDocNama">-</span></div>
+                    <div><strong>Bidang:</strong> <span id="infoDocSpec">-</span></div>
+                    <div><strong>Estimasi Tarif:</strong> <span id="infoDocTarif"
+                            style="color: var(--primary); font-weight: 700;">-</span></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="onlineMetode">Metode Konsultasi</label>
+                    <select id="onlineMetode" required>
+                        <option value="Konsultasi Online (Video Call)">Konsultasi Online (Video Call)</option>
+                        <option value="Konsultasi Online (Chat)">Konsultasi Online (Chat)</option>
+                        <option value="Tatap Muka Klinik">Tatap Muka di Klinik</option>
+                    </select>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="onlineTanggal">Tanggal Sesi</label>
+                        <input type="date" id="onlineTanggal" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="onlineJam">Jam Sesi (WIB)</label>
+                        <select id="onlineJam" required>
+                            <option value="09:00">09:00 WIB</option>
+                            <option value="10:30">10:30 WIB</option>
+                            <option value="13:00">13:00 WIB</option>
+                            <option value="15:00">15:00 WIB</option>
+                            <option value="19:00">19:00 WIB</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="onlineKeluhan">Keluhan / Topik Konsultasi</label>
+                    <textarea id="onlineKeluhan"
+                        placeholder="Ceritakan singkat kondisi atau keluhan yang ingin dikonsultasikan..."
+                        required></textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;">
+                    <button type="submit" class="btn-primary">Buat Jadwal Online</button>
+                    <button type="button" class="btn-wa" onclick="hubungiDariForm()">Chat WhatsApp</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{{ end }}

@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"html/template"
 	"konsultasi-psikiater/controllers"
 	"konsultasi-psikiater/middleware"
 	"os"
@@ -20,7 +21,13 @@ func SetupRouter() *gin.Engine {
 	store := cookie.NewStore([]byte(secretKey))
 	r.Use(sessions.Sessions("konsultasi_session", store))
 
-	r.LoadHTMLGlob("templates/*")
+	// Daftarkan folder aset statis (CSS & JS)
+	r.Static("/static", "./static")
+
+	// Muat template utama dan seluruh file partial fitur
+	tmpl := template.Must(template.ParseGlob("templates/*.html"))
+	template.Must(tmpl.ParseGlob("templates/partials/*.html"))
+	r.SetHTMLTemplate(tmpl)
 
 	// 1. ROUTE PUBLIK
 	r.GET("/register", controllers.ShowRegisterPage)
@@ -57,6 +64,15 @@ func SetupRouter() *gin.Engine {
 			konsultasiGroup.GET("/export/csv", middleware.AdminOnly(), controllers.ExportKonsultasiCSV)
 			konsultasiGroup.POST("", controllers.CreateKonsultasi)
 			konsultasiGroup.PUT("/:id/status", middleware.AdminOnly(), controllers.UpdateStatusKonsultasi)
+		}
+
+		laporanGroup := protected.Group("/laporan")
+		{
+			laporanGroup.GET("", controllers.GetAllLaporan)
+			laporanGroup.GET("/export/csv", middleware.AdminOnly(), controllers.ExportLaporanCSV)
+			laporanGroup.POST("", controllers.CreateLaporan)
+			laporanGroup.PUT("/:id/balas", middleware.AdminOnly(), controllers.ReplyLaporan)
+			laporanGroup.DELETE("/:id", middleware.AdminOnly(), controllers.DeleteLaporan)
 		}
 	}
 

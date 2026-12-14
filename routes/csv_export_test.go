@@ -69,7 +69,7 @@ func TestCSVExportRoutesRequireAdminRole(t *testing.T) {
 		t.Fatalf("expected session cookie to be set")
 	}
 
-	for _, path := range []string{"/psikiater/export/csv", "/konsultasi/export/csv"} {
+	for _, path := range []string{"/psikiater/export/csv", "/konsultasi/export/csv", "/laporan/export/csv"} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		for _, ck := range cookies {
 			req.AddCookie(ck)
@@ -94,16 +94,25 @@ func TestDashboardCSVExportVisibilityByRole(t *testing.T) {
 			role = "admin"
 		}
 		c.HTML(http.StatusOK, "index.html", gin.H{
-			"psikiater":    []models.Psikiater{},
-			"polikliniks":  []models.Poliklinik{{ID: 1, Nama: "Psikiatri Umum"}, {ID: 2, Nama: "Psikiatri Anak"}},
-			"konsultasis":  []models.Konsultasi{},
-			"total":        int64(0),
-			"nama":         "Andi",
-			"spesialisasi": "Anak",
-			"poliklinikID": "2",
-			"userName":     "Tester",
-			"userRole":     role,
-			"isAdmin":      isAdmin,
+			"activeTab":      "welcome",
+			"psikiater":      []models.Psikiater{},
+			"semuaPsikiater": []models.Psikiater{},
+			"polikliniks":    []models.Poliklinik{{ID: 1, Nama: "Psikiatri Umum"}, {ID: 2, Nama: "Psikiatri Anak"}},
+			"konsultasis":    []models.Konsultasi{},
+			"laporans":       []models.Laporan{},
+			"total":          int64(0),
+			"nama":           "Andi",
+			"spesialisasi":   "Anak",
+			"poliklinikID":   "2",
+			"userName":       "Tester",
+			"userRole":       role,
+			"isAdmin":        isAdmin,
+			"currentPage":    1,
+			"totalPages":     1,
+			"hasPrev":        false,
+			"hasNext":        false,
+			"prevPage":       0,
+			"nextPage":       2,
 		})
 	})
 
@@ -114,6 +123,15 @@ func TestDashboardCSVExportVisibilityByRole(t *testing.T) {
 		t.Fatalf("failed rendering admin dashboard: %d", adminRec.Code)
 	}
 	adminHTML := adminRec.Body.String()
+	if strings.Count(adminHTML, `<main class="main-wrapper">`) != 1 {
+		t.Fatalf("expected exactly one <main class=\"main-wrapper\">, got %d", strings.Count(adminHTML, `<main class="main-wrapper">`))
+	}
+	if !strings.Contains(adminHTML, `<section id="panel-welcome" class="feature-panel active">`) {
+		t.Fatalf("expected welcome panel to have active class")
+	}
+	if !strings.Contains(adminHTML, `data-tab="dokter"`) {
+		t.Fatalf("expected sidebar tab button for dokter")
+	}
 	if !strings.Contains(adminHTML, `id="btnExportPsikiater"`) {
 		t.Fatalf("expected psikiater CSV export button for admin")
 	}
@@ -123,6 +141,12 @@ func TestDashboardCSVExportVisibilityByRole(t *testing.T) {
 	}
 	if !strings.Contains(adminHTML, `id="btnExportKonsultasi"`) || !strings.Contains(adminHTML, `href="/konsultasi/export/csv"`) {
 		t.Fatalf("expected konsultasi CSV export button for admin")
+	}
+	if !strings.Contains(adminHTML, `id="btnExportLaporan"`) || !strings.Contains(adminHTML, `href="/laporan/export/csv"`) {
+		t.Fatalf("expected laporan CSV export button for admin")
+	}
+	if !strings.Contains(adminHTML, `id="panel-bantuan"`) {
+		t.Fatalf("expected bantuan panel in rendered dashboard")
 	}
 	if !strings.Contains(adminHTML, `<option value="2" selected>Psikiatri Anak</option>`) {
 		t.Fatalf("expected selected poliklinik option in filter form")
@@ -135,9 +159,34 @@ func TestDashboardCSVExportVisibilityByRole(t *testing.T) {
 		t.Fatalf("failed rendering pasien dashboard: %d", pasienRec.Code)
 	}
 	pasienHTML := pasienRec.Body.String()
-	for _, forbidden := range []string{"/psikiater/export/csv", "/konsultasi/export/csv", "Export CSV"} {
+	for _, forbidden := range []string{"/psikiater/export/csv", "/konsultasi/export/csv", "/laporan/export/csv", "Export CSV"} {
 		if strings.Contains(pasienHTML, forbidden) {
 			t.Fatalf("pasien HTML should not contain %q", forbidden)
+		}
+	}
+	for _, required := range []string{`class="sidebar-toggle-btn"`, `class="sidebar-open-bar"`, `class="user-avatar"`, `id="formLaporanAdmin"`} {
+		if !strings.Contains(pasienHTML, required) {
+			t.Fatalf("expected dashboard HTML to contain %q", required)
+		}
+	}
+}
+
+func TestAuthPagesHaveThemeToggle(t *testing.T) {
+	withProjectRoot(t)
+	gin.SetMode(gin.TestMode)
+
+	r := SetupRouter()
+	for _, path := range []string{"/login", "/register"} {
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200 on %s, got %d", path, rec.Code)
+		}
+		html := rec.Body.String()
+		for _, expected := range []string{`ruangpulih_theme`, `toggleAuthTheme()`, `authThemeLabel`, `[data-theme="dark"]`} {
+			if !strings.Contains(html, expected) {
+				t.Fatalf("expected %s to contain %q", path, expected)
+			}
 		}
 	}
 }

@@ -1,0 +1,41 @@
+{{ define "partials/modal_edit" }}
+<div id="modalEdit" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Edit Data Psikiater</h3>
+            <button type="button" class="btn-close" onclick="tutupModal()">×</button>
+        </div>
+        <form id="formEdit">
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label for="editNama">Nama Psikiater</label>
+                <input type="text" id="editNama" required>
+            </div>
+            <div class="form-group">
+                <label for="editPoliklinikId">Poliklinik</label>
+                <select id="editPoliklinikId" required>
+                    {{ range .polikliniks }}
+                    <option value="{{ .ID }}">{{ .Nama }}</option>
+                    {{ end }}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editSpesialisasi">Spesialisasi</label>
+                <input type="text" id="editSpesialisasi" required>
+            </div>
+            <div class="form-group">
+                <label for="editTarif">Tarif Konsultasi (Rp)</label>
+                <input type="number" id="editTarif" required>
+            </div>
+            <div class="form-group">
+                <label for="editNoWa">Nomor WhatsApp</label>
+                <input type="text" id="editNoWa" placeholder="6281200000000">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="tutupModal()">Batal</button>
+                <button type="submit" class="btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}

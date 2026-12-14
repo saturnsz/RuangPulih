@@ -32,6 +32,7 @@ func ShowDashboardUI(c *gin.Context) {
 	nama := c.Query("nama")
 	spesialisasi := c.Query("spesialisasi")
 	poliklinikID := c.Query("poliklinik_id")
+	activeTab := c.DefaultQuery("tab", "welcome") // Default ke halaman Welcome saat baru login
 	role := c.GetString("user_role")
 
 	limit := 5
@@ -57,9 +58,9 @@ func ShowDashboardUI(c *gin.Context) {
 	var daftarPsikiater []models.Psikiater
 	query.Order("id asc").Limit(limit).Offset(offset).Find(&daftarPsikiater)
 
-	// Daftar lengkap psikiater & poliklinik untuk dropdown pilihan
+	// Seluruh psikiater (dengan relasi Poliklinik) untuk panel Fitur 3: Konsultasi Online
 	var semuaPsikiater []models.Psikiater
-	config.DB.Order("nama asc").Find(&semuaPsikiater)
+	config.DB.Preload("Poliklinik").Order("nama asc").Find(&semuaPsikiater)
 
 	var daftarPoliklinik []models.Poliklinik
 	config.DB.Order("id asc").Find(&daftarPoliklinik)
@@ -72,11 +73,21 @@ func ShowDashboardUI(c *gin.Context) {
 	}
 	konsultasiQuery.Find(&daftarKonsultasi)
 
+	var daftarLaporan []models.Laporan
+	laporanQuery := config.DB.Preload("User").Order("id desc")
+	if role != "admin" {
+		rawUserID, _ := c.Get("user_id")
+		laporanQuery = laporanQuery.Where("user_id = ?", rawUserID)
+	}
+	laporanQuery.Find(&daftarLaporan)
+
 	c.HTML(http.StatusOK, "index.html", gin.H{
+		"activeTab":      activeTab,
 		"psikiater":      daftarPsikiater,
 		"semuaPsikiater": semuaPsikiater,
 		"polikliniks":    daftarPoliklinik,
 		"konsultasis":    daftarKonsultasi,
+		"laporans":       daftarLaporan,
 		"total":          totalData,
 		"nama":           nama,
 		"spesialisasi":   spesialisasi,
@@ -108,7 +119,7 @@ func ExportPsikiaterCSV(c *gin.Context) {
 		return
 	}
 
-	headers := []string{"ID", "Nama Psikiater", "Poliklinik", "Spesialisasi", "Tarif Konsultasi (Rp)", "Tanggal Terdaftar"}
+	headers := []string{"ID", "Nama Psikiater", "Poliklinik", "Spesialisasi", "Tarif Konsultasi (Rp)", "Kontak WhatsApp"}
 	rows := make([][]string, 0, len(daftarPsikiater))
 	for _, p := range daftarPsikiater {
 		namaPoli := "-"
@@ -121,7 +132,7 @@ func ExportPsikiaterCSV(c *gin.Context) {
 			namaPoli,
 			p.Spesialisasi,
 			strconv.Itoa(p.Tarif),
-			p.CreatedAt.Format("2006-01-02 15:04:05"),
+			p.NoWhatsApp,
 		})
 	}
 
@@ -165,11 +176,17 @@ func CreatePsikiater(c *gin.Context) {
 		return
 	}
 
+	noWA := strings.TrimSpace(input.NoWhatsApp)
+	if noWA == "" {
+		noWA = "6281200000000"
+	}
+
 	poliID := input.PoliklinikID
 	psikiaterBaru := models.Psikiater{
 		Nama:         input.Nama,
 		Spesialisasi: input.Spesialisasi,
 		Tarif:        input.Tarif,
+		NoWhatsApp:   noWA,
 		PoliklinikID: &poliID,
 	}
 
@@ -208,11 +225,17 @@ func UpdatePsikiater(c *gin.Context) {
 		return
 	}
 
+	noWA := strings.TrimSpace(input.NoWhatsApp)
+	if noWA == "" {
+		noWA = "6281200000000"
+	}
+
 	poliID := input.PoliklinikID
 	config.DB.Model(&psikiater).Updates(models.Psikiater{
 		Nama:         input.Nama,
 		Spesialisasi: input.Spesialisasi,
 		Tarif:        input.Tarif,
+		NoWhatsApp:   noWA,
 		PoliklinikID: &poliID,
 	})
 

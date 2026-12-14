@@ -32,7 +32,13 @@ func ConnectDatabase() {
 	}
 
 	// Urutan penting: Parent table dimigrasi sebelum child table
-	database.AutoMigrate(&models.Poliklinik{}, &models.Psikiater{}, &models.User{}, &models.Konsultasi{})
+	database.AutoMigrate(
+		&models.Poliklinik{},
+		&models.Psikiater{},
+		&models.User{},
+		&models.Konsultasi{},
+		&models.Laporan{},
+	)
 	DB = database
 
 	// 1. Seeder otomatis 4 Poliklinik awal

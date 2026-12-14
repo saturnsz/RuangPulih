@@ -1,0 +1,140 @@
+{{ define "partials/fitur_bantuan" }}
+<section id="panel-bantuan" class="feature-panel {{ if eq .activeTab "bantuan" }}active{{ end }}">
+    <div class="page-header">
+        <h1>{{ if .isAdmin }}Kotak Masuk Bantuan & Laporan Aplikasi{{ else }}Konsultasi Admin & Pelaporan Web{{ end }}
+        </h1>
+        <p>{{ if .isAdmin }}Tanggapi pertanyaan administratif pasien, laporan kendala teknis web, dan masukan fitur.{{
+            else }}Hubungi admin klinik untuk bantuan layanan atau laporkan kendala teknis pada aplikasi RuangPulih.{{
+            end }}</p>
+    </div>
+
+    {{ if not .isAdmin }}
+    <!-- Form Kirim Pesan / Laporan untuk Pasien -->
+    <div class="card">
+        <div class="card-header-flex">
+            <div class="card-title">Kirim Pesan ke Admin atau Laporkan Masalah Web</div>
+        </div>
+        <form id="formLaporanAdmin">
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="laporanKategori">Kategori Keperluan</label>
+                    <select id="laporanKategori" required>
+                        <option value="Konsultasi ke Admin">Konsultasi Layanan ke Admin</option>
+                        <option value="Laporan Bug / Error Web">Laporan Bug / Error Aplikasi Web</option>
+                        <option value="Kendala Jadwal & Pembayaran">Kendala Jadwal & Pembayaran</option>
+                        <option value="Saran & Masukan Fitur">Saran & Masukan Pengembangan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="laporanSubjek">Subjek / Judul Singkat</label>
+                    <input type="text" id="laporanSubjek"
+                        placeholder="Cth: Pertanyaan jadwal dokter / Tombol tidak merespons" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="laporanPesan">Detail Pesan atau Kronologi Kendala</label>
+                <textarea id="laporanPesan"
+                    placeholder="Tuliskan pertanyaan untuk admin atau jelaskan kendala yang Anda alami..."
+                    required></textarea>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn-primary">Kirim ke Admin</button>
+                <button type="button" class="btn-wa" onclick="hubungiAdminWA()">Chat Admin via WhatsApp</button>
+            </div>
+        </form>
+    </div>
+    {{ end }}
+
+    <!-- Daftar Tiket Laporan & Balasan Admin -->
+    <div class="card">
+        <div class="card-header-flex">
+            <div class="card-title">{{ if .isAdmin }}Daftar Laporan & Pertanyaan Masuk{{ else }}Riwayat Laporan &
+                Tanggapan Admin{{ end }} (<span class="badge">{{ len .laporans }} Tiket</span>)</div>
+            {{ if .isAdmin }}
+            <a href="/laporan/export/csv" class="btn btn-secondary" id="btnExportLaporan">Export CSV</a>
+            {{ end }}
+        </div>
+
+        <div class="ticket-list">
+            {{ range .laporans }}
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong>#TKT-{{ .ID }}</strong>
+                        <span class="badge">{{ .Kategori }}</span>
+                        {{ if $.isAdmin }}
+                        <span style="font-size: 12.5px; color: var(--muted);">oleh <strong>{{ .User.Nama }}</strong> ({{
+                            .User.Email }})</span>
+                        {{ end }}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="badge-status">{{ .Status }}</span>
+                        {{ if $.isAdmin }}
+                        <button type="button" class="btn-primary" style="padding: 5px 10px; font-size: 12px;"
+                            data-id="{{ .ID }}" data-subjek="{{ .Subjek }}" data-pesan="{{ .Pesan }}"
+                            data-balasan="{{ .BalasanAdmin }}" data-status="{{ .Status }}"
+                            onclick="bukaModalBalas(this)">
+                            Balas
+                        </button>
+                        <button type="button" class="btn-delete" onclick="hapusLaporan({{ .ID }})">Hapus</button>
+                        {{ end }}
+                    </div>
+                </div>
+
+                <h4 class="ticket-subject">{{ .Subjek }}</h4>
+                <p class="ticket-body">{{ .Pesan }}</p>
+
+                {{ if .BalasanAdmin }}
+                <div class="admin-reply-box">
+                    <div class="admin-reply-label">Tanggapan Admin Klinik:</div>
+                    <p>{{ .BalasanAdmin }}</p>
+                </div>
+                {{ else }}
+                <div class="ticket-pending">Belum ada tanggapan dari admin.</div>
+                {{ end }}
+            </div>
+            {{ else }}
+            <div class="empty">Belum ada laporan atau pesan konsultasi admin.</div>
+            {{ end }}
+        </div>
+    </div>
+</section>
+
+{{ if .isAdmin }}
+<!-- Modal Balas Laporan (Khusus Admin) -->
+<div id="modalBalasLaporan" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Tanggapi Laporan Pengguna</h3>
+            <button type="button" class="btn-close" onclick="tutupModalBalas()">×</button>
+        </div>
+        <div class="selected-doctor-banner" style="margin-bottom: 14px;">
+            <strong id="balasSubjekText" style="display: block; margin-bottom: 4px;">-</strong>
+            <span id="balasPesanText" style="color: var(--muted);">-</span>
+        </div>
+        <form id="formBalasLaporan">
+            <input type="hidden" id="balasLaporanId">
+            <div class="form-group">
+                <label for="balasStatus">Status Penanganan</label>
+                <select id="balasStatus" required>
+                    <option value="Diproses">Diproses</option>
+                    <option value="Selesai">Selesai</option>
+                    <option value="Menunggu Respon">Menunggu Respon</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="balasIsiAdmin">Pesan Balasan Admin</label>
+                <textarea id="balasIsiAdmin" placeholder="Tulis jawaban atau solusi untuk pengguna..."
+                    required></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="tutupModalBalas()">Batal</button>
+                <button type="submit" class="btn-primary">Kirim Balasan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}
+{{ end }}

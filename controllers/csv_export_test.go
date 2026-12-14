@@ -23,6 +23,8 @@ func TestExportCSVHandlersRejectNonAdmin(t *testing.T) {
 		{name: "psikiater csv empty role", role: "", handler: ExportPsikiaterCSV},
 		{name: "konsultasi csv as pasien", role: "pasien", handler: ExportKonsultasiCSV},
 		{name: "konsultasi csv empty role", role: "", handler: ExportKonsultasiCSV},
+		{name: "laporan csv as pasien", role: "pasien", handler: ExportLaporanCSV},
+		{name: "laporan csv empty role", role: "", handler: ExportLaporanCSV},
 	}
 
 	for _, tc := range tests {

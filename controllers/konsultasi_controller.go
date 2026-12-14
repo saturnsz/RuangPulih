@@ -41,10 +41,22 @@ func CreateKonsultasi(c *gin.Context) {
 		return
 	}
 
+	metode := strings.TrimSpace(input.Metode)
+	if metode == "" {
+		metode = "Konsultasi Online"
+	}
+
+	jam := strings.TrimSpace(input.Jam)
+	if jam == "" {
+		jam = "09:00"
+	}
+
 	konsultasiBaru := models.Konsultasi{
 		PasienID:    pasienID,
 		PsikiaterID: input.PsikiaterID,
+		Metode:      metode,
 		Tanggal:     strings.TrimSpace(input.Tanggal),
+		Jam:         jam,
 		Keluhan:     strings.TrimSpace(input.Keluhan),
 		Status:      "Menunggu",
 	}
@@ -83,7 +95,6 @@ func UpdateStatusKonsultasi(c *gin.Context) {
 		"pesan": "Status konsultasi diperbarui",
 		"data":  konsultasi,
 	})
-
 }
 
 func ExportKonsultasiCSV(c *gin.Context) {
@@ -97,14 +108,16 @@ func ExportKonsultasiCSV(c *gin.Context) {
 		return
 	}
 
-	headers := []string{"ID Konsultasi", "Nama Pasien", "Psikiater", "Tanggal", "Keluhan", "Status"}
+	headers := []string{"ID Konsultasi", "Nama Pasien", "Psikiater", "Metode", "Tanggal", "Jam", "Keluhan", "Status"}
 	rows := make([][]string, 0, len(daftarKonsultasi))
 	for _, k := range daftarKonsultasi {
 		rows = append(rows, []string{
 			strconv.Itoa(int(k.ID)),
 			k.Pasien.Nama,
 			k.Psikiater.Nama,
+			k.Metode,
 			k.Tanggal,
+			k.Jam,
 			k.Keluhan,
 			k.Status,
 		})
