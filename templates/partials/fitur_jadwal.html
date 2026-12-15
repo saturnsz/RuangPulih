@@ -1,5 +1,5 @@
 {{ define "partials/fitur_jadwal" }}
-<section id="panel-jadwal" class="feature-panel {{ if eq .activeTab "jadwal" }}active{{ end }}">
+<section id="panel-jadwal" class="feature-panel {{ if eq .activeTab `jadwal` }}active{{ end }}">
     <div class="page-header">
         <h1>{{ if .isAdmin }}Manajemen Jadwal Konsultasi Pasien{{ else }}Jadwal Konsultasi Anda{{ end }}</h1>
         <p>Pantau status pengajuan sesi konsultasi, tanggal pertemuan, dan rekap riwayat layanan.</p>

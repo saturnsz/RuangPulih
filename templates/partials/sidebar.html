@@ -107,7 +107,7 @@
     <div>
         <div class="nav-label">Ringkasan Fitur</div>
         <nav class="nav-list">
-            <button type="button" class="nav-item {{ if eq .activeTab "welcome" }}active{{ end }}" data-tab="welcome"
+            <button type="button" class="nav-item {{ if eq .activeTab `welcome` }}active{{ end }}" data-tab="welcome"
                 onclick="switchTab('welcome')">
                 <div class="nav-item-left">
                     <div class="nav-icon icon-teal">
@@ -124,7 +124,7 @@
                 </div>
             </button>
 
-            <button type="button" class="nav-item {{ if eq .activeTab "dokter" }}active{{ end }}" data-tab="dokter"
+            <button type="button" class="nav-item {{ if eq .activeTab `dokter` }}active{{ end }}" data-tab="dokter"
                 onclick="switchTab('dokter')">
                 <div class="nav-item-left">
                     <div class="nav-icon icon-teal">
@@ -144,7 +144,7 @@
                 <span class="nav-count">{{ .total }}</span>
             </button>
 
-            <button type="button" class="nav-item {{ if eq .activeTab "jadwal" }}active{{ end }}" data-tab="jadwal"
+            <button type="button" class="nav-item {{ if eq .activeTab `jadwal` }}active{{ end }}" data-tab="jadwal"
                 onclick="switchTab('jadwal')">
                 <div class="nav-item-left">
                     <div class="nav-icon icon-blue">
@@ -164,7 +164,7 @@
                 <span class="nav-count">{{ len .konsultasis }}</span>
             </button>
 
-            <button type="button" class="nav-item {{ if eq .activeTab "online" }}active{{ end }}" data-tab="online"
+            <button type="button" class="nav-item {{ if eq .activeTab `online` }}active{{ end }}" data-tab="online"
                 onclick="switchTab('online')">
                 <div class="nav-item-left">
                     <div class="nav-icon icon-amber">
@@ -183,7 +183,7 @@
             </button>
 
             <!-- Fitur 4: Bantuan Admin & Laporan Web -->
-            <button type="button" class="nav-item {{ if eq .activeTab "bantuan" }}active{{ end }}" data-tab="bantuan"
+            <button type="button" class="nav-item {{ if eq .activeTab `bantuan` }}active{{ end }}" data-tab="bantuan"
                 onclick="switchTab('bantuan')">
                 <div class="nav-item-left">
                     <div class="nav-icon icon-purple">

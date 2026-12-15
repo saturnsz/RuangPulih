@@ -831,28 +831,6 @@ button,
 }
 
 .hero-headline-line {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-}
-
-/* Inline hero image (PRD 8.2) */
-.hero-inline-img-space {
-    display: inline-block;
-    width: 96px;
-    height: 48px;
-    border-radius: 8px;
-    overflow: hidden;
-    flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
-
-.hero-inline-img-space img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 22%;
     display: block;
 }
 
@@ -1837,16 +1815,6 @@ th {
     .hero-headline {
         font-size: clamp(30px, 8.8vw, 44px);
         margin-bottom: 20px;
-    }
-
-    .hero-headline-line {
-        gap: 10px;
-    }
-
-    .hero-inline-img-space {
-        width: 68px;
-        height: 36px;
-        border-radius: 6px;
     }
 
     .hero-photo-space {

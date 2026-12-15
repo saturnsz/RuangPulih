@@ -41,17 +41,17 @@
             </div>
 
             <nav class="prd-nav-links" aria-label="Navigasi Utama">
-                <button type="button" class="prd-nav-link {{ if eq .activeTab "welcome" }}active{{ end }}"
+                <button type="button" class="prd-nav-link {{ if eq .activeTab `welcome` }}active{{ end }}"
                     data-prd-tab="welcome" onclick="prdNavTo('welcome')">Beranda</button>
                 <button type="button" class="prd-nav-link" data-prd-tab="welcome"
                     onclick="prdNavTo('welcome', 'section-layanan')">Layanan</button>
-                <button type="button" class="prd-nav-link {{ if eq .activeTab "dokter" }}active{{ end }}"
+                <button type="button" class="prd-nav-link {{ if eq .activeTab `dokter` }}active{{ end }}"
                     data-prd-tab="dokter" onclick="prdNavTo('dokter')">Psikiater</button>
                 <button type="button" class="prd-nav-link" data-prd-tab="welcome"
                     onclick="prdNavTo('welcome', 'section-cara-kerja')">Cara Kerja</button>
-                <button type="button" class="prd-nav-link {{ if eq .activeTab "jadwal" }}active{{ end }}"
+                <button type="button" class="prd-nav-link {{ if eq .activeTab `jadwal` }}active{{ end }}"
                     data-prd-tab="jadwal" onclick="prdNavTo('jadwal')">Jadwal</button>
-                <button type="button" class="prd-nav-link {{ if eq .activeTab "bantuan" }}active{{ end }}"
+                <button type="button" class="prd-nav-link {{ if eq .activeTab `bantuan` }}active{{ end }}"
                     data-prd-tab="bantuan" onclick="prdNavTo('bantuan')">Kontak</button>
             </nav>
 
@@ -159,6 +159,12 @@
             document.querySelectorAll('img[data-doctor-photo]').forEach((img, idx) => {
                 img.src = doctorPhotos[idx % doctorPhotos.length];
             });
+
+            // Fallback agar halaman tidak pernah kosong jika tab tidak dikenal
+            if (!document.querySelector('.feature-panel.active')) {
+                const welcomePanel = document.getElementById('panel-welcome');
+                if (welcomePanel) welcomePanel.classList.add('active');
+            }
         })();
     </script>
 </body>
